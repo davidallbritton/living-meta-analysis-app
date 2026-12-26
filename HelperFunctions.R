@@ -197,20 +197,51 @@ reformat.df <- function(df.input) {
 }
 
 
+# Generate function "likelihoodArea1"
+## The likelihood function of the mean effect mu, rescaled to area 1 so that it can be
+## drawn beside the prior and posterior densities (unscaled, it is of the order of
+## 1e-15 for 79 studies and looks like a flat line at zero).  As in bayesmeta, tau is
+## integrated out over its prior.  The joint log-likelihood is taken relative to its
+## maximum, so many studies cannot underflow to zero.  NA if the area is not finite.
+likelihoodArea1 <- function(bma, mu) {
+  y <- bma$y
+  s2 <- bma$sigma^2
+  logJoint <- function(t, m) sum(dnorm(y, m, sqrt(t^2 + s2), log = TRUE))
+  top <- logJoint(bma$ML["joint", "tau"], bma$ML["joint", "mu"])
+  overTau <- function(f) {
+    int <- integrate(Vectorize(function(t) exp(f(t) - top + bma$dprior(tau = t, log = TRUE))),
+                     lower = 0, upper = Inf, rel.tol = 1e-6, abs.tol = 0,
+                     stop.on.error = FALSE)
+    if (int$message == "OK") int$value else NA_real_
+  }
+  # for a given tau, the integral over mu has a closed form
+  area <- overTau(function(t) {
+    w <- 1 / (t^2 + s2)
+    logJoint(t, sum(w * y) / sum(w)) + 0.5 * log(2 * pi / sum(w))
+  })
+  vapply(mu, function(m) overTau(function(t) logJoint(t, m)), numeric(1)) / area
+}
+
 # Generate function "priorposteriorlikelihood.ggplot"
-## Plots prior, posterior and likelihood distribution
+## Plots the prior and posterior densities and the likelihood function (rescaled to
+## area 1).  With a weak prior the likelihood and the posterior nearly coincide, so
+## the likelihood is a dashed line on top.
 priorposteriorlikelihood.ggplot <- function(bma, lowerbound, upperbound) {
   effect <- seq(lowerbound, upperbound, length = 200)
+  likelihood <- likelihoodArea1(bma, effect)
   colors <- c("posterior" = "#D55E00", "prior" = "#009E73", "likelihood" = "#0072B2")
+  linetypes <- c("posterior" = "solid", "prior" = "dotted", "likelihood" = "dashed")
   devAskNewPage(ask = FALSE)
   ggplot(data = NULL, aes(x=effect,y=bma$dposterior(mu = effect))) + 
-    geom_line(aes(x = effect, y = bma$likelihood(mu = effect), col = "likelihood")) +
-    geom_line(aes(x = effect, y = bma$dposterior(mu = effect), col = "posterior")) + 
-    geom_line(aes(x = effect, y = bma$dprior(mu = effect), col = "prior")) + 
+    geom_line(aes(x = effect, y = bma$dposterior(mu = effect), col = "posterior", linetype = "posterior")) + 
+    geom_line(aes(x = effect, y = bma$dprior(mu = effect), col = "prior", linetype = "prior")) + 
+    geom_line(aes(x = effect, y = likelihood, col = "likelihood", linetype = "likelihood"), na.rm = TRUE) +
     geom_vline(xintercept = 0, col = "gray") + 
     theme_minimal_hgrid(12) + 
-    labs(x = "effect μ", y = "probability density", color = "legend") + 
-    scale_color_manual(values = colors)
+    labs(x = "effect μ", y = "density (likelihood rescaled to area 1)", color = "legend", linetype = "legend",
+         caption = if (anyNA(likelihood)) "The likelihood could not be rescaled to area 1, so it is not fully drawn.") + 
+    scale_color_manual(values = colors) +
+    scale_linetype_manual(values = linetypes)
 }
 
 # Generate function "tauprior.ggplot"
