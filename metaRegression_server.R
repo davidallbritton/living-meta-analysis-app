@@ -1,4 +1,4 @@
-# A General Tool for Living Meta-Analysis -- v.1.6.1 2026.11.24
+# A General Tool for Living Meta-Analysis -- v.1.6.2 2026.12.26
 ######### tab panel for selecting a moderator and saying "yes" do meta-analysis 
 #
 # This section is referenced by this part of the UI.R file:

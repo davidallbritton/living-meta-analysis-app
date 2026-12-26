@@ -1,4 +1,4 @@
-# A General Tool for Living Meta-Analysis -- v.1.6.1 2026.11.24
+# A General Tool for Living Meta-Analysis -- v.1.6.2 2026.12.26
 # include this along with the other helper functions
 
 ##############################################################################

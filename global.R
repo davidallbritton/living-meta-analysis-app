@@ -1,5 +1,5 @@
 ################### A General Tool for Living Meta-Analysis #################
-# v.1.6.1 2026.11.24
+# v.1.6.2 2026.12.26
 ####################################################################################
 #
 # Version history.  The Explanation tab lists only what is new compared with the app
@@ -87,6 +87,14 @@
 #   where the form enters a number (for example experiment numbers such as "1b"): the
 #   new study's columns take the data's types before it is added (matchColumnTypes()
 #   in HelperFunctions.R).  No results change.
+#
+# v1.6.2
+#   The "Prior, posterior, & likelihood" plot (Bayesian Additional plots tab and the
+#   downloaded script) rescales the likelihood to area 1 (likelihoodArea1() in
+#   HelperFunctions.R) and labels the axis accordingly.  It had drawn the unscaled
+#   likelihood on an axis labelled "probability density", where its curve lay flat at
+#   zero for the default data.  The Bayes factor robustness tab describes its orange
+#   line as vertical, not horizontal.  No results change.
 #
 ####################################################################################
 
