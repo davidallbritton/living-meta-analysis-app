@@ -37,3 +37,6 @@ data/curated/*_precomputed/plots.RDS
 
 # macOS
 .DS_Store
+
+# Local scratch folder for testing
+temp-testing/
